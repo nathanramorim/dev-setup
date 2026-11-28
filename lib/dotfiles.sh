@@ -50,8 +50,26 @@ _dotfiles_git_local() {
   fi
 }
 
+# Local estável dos dotfiles: os links do $HOME apontam para cá, não para a pasta
+# de onde o setup rodou (ex.: Downloads), que o usuário pode apagar ou mover.
+dotfiles_home() { echo "${DEV_SETUP_HOME:-$HOME/.dev-setup}/dotfiles"; }
+
+_dotfiles_sync() {
+  local dest
+  dest="$(dotfiles_home)"
+  if [[ "${DRY_RUN:-false}" == "true" ]]; then
+    echo "[dry-run] copiaria dotfiles para $dest"
+    return 0
+  fi
+  mkdir -p "$dest"
+  cp -R "$SCRIPT_DIR/dotfiles/." "$dest/"
+  echo "[dotfiles] copiados para $dest"
+}
+
 apply_dotfiles() {
-  local repo_dotfiles="$SCRIPT_DIR/dotfiles"
+  _dotfiles_sync
+  local repo_dotfiles
+  repo_dotfiles="$(dotfiles_home)"
 
   _dotfiles_git_local
   _dotfiles_backup_and_link "$repo_dotfiles/gitconfig" "$HOME/.gitconfig"
@@ -81,6 +99,7 @@ configure_iterm() {
     {
       "Name": "dev-setup",
       "Guid": "$guid",
+      "Dynamic Profile Parent Name": "Default",
       "Normal Font": "MesloLGSNFM-Regular 14",
       "Use Non-ASCII Font": false
     }
@@ -88,5 +107,14 @@ configure_iterm() {
 }
 EOF
   defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$guid" 2>/dev/null || true
-  echo "[iterm2] perfil dev-setup (MesloLGS Nerd Font 14) definido como padrão — reabra o iTerm2"
+  if [[ ! -f "$HOME/Library/Fonts/MesloLGSNerdFontMono-Regular.ttf" ]]; then
+    echo "[iterm2] aviso: fonte MesloLGSNerdFontMono não encontrada em ~/Library/Fonts" >&2
+  fi
+  if pgrep -x iTerm2 >/dev/null 2>&1; then
+    # Com o iTerm2 aberto, ele sobrescreve o perfil padrão e as janelas atuais mantêm a fonte antiga.
+    echo "[iterm2] perfil dev-setup criado. Com o iTerm2 aberto, ative-o: menu Perfis > dev-setup"
+    echo "         (ou Settings > Profiles > dev-setup > Other Actions > Set as Default) e abra uma janela nova."
+  else
+    echo "[iterm2] perfil dev-setup (MesloLGS Nerd Font Mono 14) definido como padrão"
+  fi
 }
