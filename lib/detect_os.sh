@@ -25,6 +25,25 @@ brew_prefix() {
   fi
 }
 
+# Garante no PATH do próprio setup o brew e os diretórios de binários do usuário,
+# independente do shell rc (que pode não estar carregado). Sem isso, os checks de
+# brew, pnpm, uv, claude e agy falham e o menu mostra instalado como não instalado.
+bootstrap_path() {
+  local prefix
+  prefix="$(brew_prefix)"
+  if ! command -v brew >/dev/null 2>&1 && [[ -x "$prefix/bin/brew" ]]; then
+    eval "$("$prefix/bin/brew" shellenv)"
+  fi
+  local dir
+  for dir in "$HOME/.local/bin" "${PNPM_HOME:-$HOME/Library/pnpm}/bin" "${PNPM_HOME:-$HOME/Library/pnpm}"; do
+    case ":$PATH:" in
+      *":$dir:"*) ;;
+      *) [[ -d "$dir" ]] && PATH="$dir:$PATH" ;;
+    esac
+  done
+  export PATH
+}
+
 ensure_homebrew() {
   if command -v brew >/dev/null 2>&1; then
     return 0
