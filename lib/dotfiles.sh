@@ -59,4 +59,34 @@ apply_dotfiles() {
   _dotfiles_backup_and_link "$repo_dotfiles/zshrc" "$HOME/.zshrc"
   _dotfiles_backup_and_link "$repo_dotfiles/p10k.zsh" "$HOME/.p10k.zsh"
   _dotfiles_backup_and_link "$repo_dotfiles/aliases.zsh" "$HOME/.aliases.zsh"
+
+  configure_iterm
+}
+
+# Perfil do iTerm2 com a fonte Nerd Font, definido como padrão (idempotente).
+# Usa Dynamic Profiles: não mexe no plist de preferências do usuário.
+configure_iterm() {
+  [[ -d "/Applications/iTerm.app" ]] || return 0
+  local dir="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
+  local file="$dir/dev-setup.json"
+  local guid="dev-setup-0001"
+  if [[ "${DRY_RUN:-false}" == "true" ]]; then
+    echo "[dry-run] criaria perfil do iTerm2 em $file (fonte MesloLGS Nerd Font)"
+    return 0
+  fi
+  mkdir -p "$dir"
+  cat > "$file" <<EOF
+{
+  "Profiles": [
+    {
+      "Name": "dev-setup",
+      "Guid": "$guid",
+      "Normal Font": "MesloLGSNFM-Regular 14",
+      "Use Non-ASCII Font": false
+    }
+  ]
+}
+EOF
+  defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$guid" 2>/dev/null || true
+  echo "[iterm2] perfil dev-setup (MesloLGS Nerd Font 14) definido como padrão — reabra o iTerm2"
 }
