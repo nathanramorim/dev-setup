@@ -28,3 +28,6 @@ main
 | 83bb-06 | feat-83bb-dev-cli-installer/feat-83bb-06-hardening-docs.md | feat/83bb-dev-cli-installer | 4 | done |
 | fix-faa0 | fix-faa0-selecao-nao-funciona.md | fix/faa0-selecao-nao-funciona | — | done |
 | feat-801a | feat-801a-readme-leigos-imagem.md | feat/801a-readme-leigos-imagem | — | done |
+| fix-7a62 | fix-7a62-homebrew-nao-instala.md | fix/7a62-homebrew-nao-instala | — | done |
+| fix-b103 | fix-b103-pos-install-path-dotfiles.md | fix/b103-pos-install-path-dotfiles | — | done |
+| fix-72b4 | fix-72b4-iterm-fonte-nao-aplicada.md | fix/72b4-iterm-fonte-nao-aplicada | — | done |

@@ -19,6 +19,8 @@ source "$SCRIPT_DIR/lib/cli_args.sh"
 source "$SCRIPT_DIR/lib/menu.sh"
 # shellcheck source=lib/dotfiles.sh
 source "$SCRIPT_DIR/lib/dotfiles.sh"
+# shellcheck source=lib/doctor.sh
+source "$SCRIPT_DIR/lib/doctor.sh"
 
 parse_args "$@"
 
@@ -43,6 +45,11 @@ echo
 if [[ "$DRY_RUN" == "true" ]]; then
   echo "[dry-run] nenhuma alteração será realizada."
   echo
+fi
+
+if [[ "$DOCTOR" == "true" ]]; then
+  run_doctor
+  exit $?
 fi
 
 if [[ "$DOTFILES" == "true" ]]; then
@@ -75,5 +82,13 @@ status=0
 for tool in "${selected[@]}"; do
   run_installer "$tool" || status=1
 done
+
+# Se o zsh foi configurado agora, aplica os dotfiles (com backup) para o tema/PATH valerem.
+case " ${selected[*]} " in
+  *" oh_my_zsh "*) echo; apply_dotfiles ;;
+esac
+
+echo
+run_doctor || true
 
 exit "$status"
