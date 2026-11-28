@@ -27,7 +27,7 @@ echo "0" | ./setup.sh           # fallback não TTY preservado
 - [ ] **935d-3** Reescrever `interactive_menu` em abas por categoria (`←/→`/Tab, `↑/↓`, espaço, enter), bash 3.2, sem dependências
 - [ ] **935d-4** Manter `interactive_menu_numbered` (não TTY) e a ordem de dependências
 - [ ] **935d-5** Testes via PTY simulado (troca de aba, marcação persistente) e regressão dos testes atuais
-- [ ] **935d-6** Ferramentas já instaladas aparecem travadas no menu ("[✓] já instalado", não selecionáveis). Conflita com checagem sob demanda: resolver com checks rápidos em paralelo/cache (só \`has_cmd\`/\`brew list\`) antes de desenhar o menu
+- [ ] **935d-6** Ferramentas já instaladas aparecem travadas no menu ("[✓] já instalado", não selecionáveis). Conflita com checagem sob demanda: resolver com checks rápidos em paralelo/cache (só `has_cmd`/`brew list`) antes de desenhar o menu
 
 ## Riscos
 - `read -rsn1` no bash 3.2: setas ←/→ são `ESC [ C/D`, mesmo tratamento das atuais.
