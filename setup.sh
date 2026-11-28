@@ -83,10 +83,12 @@ for tool in "${selected[@]}"; do
   run_installer "$tool" || status=1
 done
 
-# Se o zsh foi configurado agora, aplica os dotfiles (com backup) para o tema/PATH valerem.
-case " ${selected[*]} " in
-  *" oh_my_zsh "*) echo; apply_dotfiles ;;
-esac
+# Sempre aplica os dotfiles ao fim (idempotente, com backup) para tema e PATH valerem
+# já na primeira execução, mesmo que nada de zsh tenha sido selecionado.
+if [[ "$NO_DOTFILES" != "true" ]]; then
+  echo
+  apply_dotfiles
+fi
 
 echo
 run_doctor || true
