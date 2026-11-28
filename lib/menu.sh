@@ -7,19 +7,35 @@
 # Lê `picked` e `cursor` do escopo da função chamadora (interactive_menu).
 _menu_draw() {
   echo "Selecione as ferramentas a instalar (setas para navegar, espaço para marcar/desmarcar, enter para confirmar):" >&2
-  local i tool mark
+  local i tool mark last=""
   for ((i = 0; i < ${#TOOL_IDS[@]}; i++)); do
     tool="${TOOL_IDS[$i]}"
+    if [[ "${TOOL_CATS[$i]}" != "$last" ]]; then
+      last="${TOOL_CATS[$i]}"
+      printf '\033[1m%s\033[0m\n' "$last" >&2
+    fi
     mark=" "
     case " $picked " in
       *" $tool "*) mark="x" ;;
     esac
     if [[ $i -eq $cursor ]]; then
-      printf '\033[7m> [%s] %-12s %s\033[0m\n' "$mark" "$tool" "$(tool_desc "$tool")" >&2
+      printf '\033[7m> [%s] %-15s %s\033[0m\n' "$mark" "$tool" "$(tool_desc "$tool")" >&2
     else
-      printf '  [%s] %-12s %s\n' "$mark" "$tool" "$(tool_desc "$tool")" >&2
+      printf '  [%s] %-15s %s\n' "$mark" "$tool" "$(tool_desc "$tool")" >&2
     fi
   done
+}
+
+# Quantas categorias distintas existem (cada uma ocupa uma linha de título no menu).
+_menu_cat_count() {
+  local i last="" count=0
+  for ((i = 0; i < ${#TOOL_CATS[@]}; i++)); do
+    if [[ "${TOOL_CATS[$i]}" != "$last" ]]; then
+      last="${TOOL_CATS[$i]}"
+      count=$((count + 1))
+    fi
+  done
+  echo "$count"
 }
 
 # Menu navegável por setas (↑/↓), espaço marca/desmarca, enter confirma.
@@ -55,7 +71,7 @@ interactive_menu() {
         ;;
       '') break ;;
     esac
-    printf '\033[%dA\033[J' "$((n + 1))" >&2
+    printf '\033[%dA\033[J' "$((n + 1 + $(_menu_cat_count)))" >&2
     _menu_draw
   done
 
@@ -64,18 +80,23 @@ interactive_menu() {
 
 # Fallback: seleção digitando o número do item (usado quando stdin não é TTY).
 interactive_menu_numbered() {
-  local picked="" choice tool i mark
+  local picked="" choice tool i mark last
 
   while true; do
     echo >&2
     echo "Selecione as ferramentas a instalar (número para marcar/desmarcar, 0 para concluir):" >&2
     i=1
+    last=""
     for tool in "${TOOL_IDS[@]}"; do
+      if [[ "${TOOL_CATS[$((i - 1))]}" != "$last" ]]; then
+        last="${TOOL_CATS[$((i - 1))]}"
+        printf '  %s\n' "$last" >&2
+      fi
       mark=" "
       case " $picked " in
         *" $tool "*) mark="x" ;;
       esac
-      printf '  %2d) [%s] %-12s %s\n' "$i" "$mark" "$tool" "$(tool_desc "$tool")" >&2
+      printf '  %2d) [%s] %-15s %s\n' "$i" "$mark" "$tool" "$(tool_desc "$tool")" >&2
       i=$((i + 1))
     done
     printf '  %2d) concluir seleção\n' 0 >&2

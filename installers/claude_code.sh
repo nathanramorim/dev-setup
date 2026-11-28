@@ -1,25 +1,16 @@
 #!/usr/bin/env bash
-# Claude Code CLI via npm (canal oficial documentado: pacote @anthropic-ai/claude-code).
-# Requer Node.js/npm disponíveis. Cada installer roda em um subprocesso isolado
-# (veja lib/registry.sh), então não dá pra contar com o PATH ter sido alterado
-# pelo installer `node` numa execução anterior — carregamos o Node "default" do
-# nvm aqui de novo via load_default_node (lib/common.sh), de forma best-effort.
+# Claude Code CLI pelo instalador nativo oficial (binário em ~/.local/bin, sem Node).
+# O pacote npm @anthropic-ai/claude-code deixou de ser o canal recomendado.
 set -euo pipefail
 SCRIPT_DIR="${SCRIPT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 source "$SCRIPT_DIR/lib/common.sh"
 
-check() {
-  load_default_node >/dev/null 2>&1 || true
-  has_cmd claude
-}
+check() { has_cmd claude || [[ -x "$HOME/.local/bin/claude" ]]; }
 
 install() {
-  load_default_node >/dev/null 2>&1 || true
-  if ! has_cmd npm; then
-    echo "npm não encontrado. Instale o Node.js primeiro (./setup.sh --only node)." >&2
-    return 1
-  fi
-  npm install -g @anthropic-ai/claude-code
+  echo "Aviso: isto vai baixar e executar o instalador oficial de https://claude.ai/install.sh"
+  curl -fsSL https://claude.ai/install.sh | bash
+  echo "Depois rode: claude (o login é feito por você)."
 }
 
 case "${1:-}" in

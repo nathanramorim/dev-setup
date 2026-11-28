@@ -67,6 +67,10 @@ if [[ ${#selected[@]} -eq 0 ]]; then
   exit 0
 fi
 
+# Coloca as dependências antes de quem precisa delas (ex.: node antes do vercel).
+# shellcheck disable=SC2207
+selected=($(resolve_with_deps "${selected[@]}"))
+
 status=0
 for tool in "${selected[@]}"; do
   run_installer "$tool" || status=1

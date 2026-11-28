@@ -39,3 +39,14 @@ load_default_node() {
 
   has_cmd node && has_cmd npm
 }
+
+# Instala um pacote npm global usando o Node "default" do nvm.
+# Cada installer roda em subprocesso isolado, por isso o load_default_node aqui.
+npm_global_install() {
+  load_default_node >/dev/null 2>&1 || true
+  if ! has_cmd npm; then
+    echo "npm não encontrado. Instale o Node.js primeiro (./setup.sh --only node)." >&2
+    return 1
+  fi
+  npm install -g "$1"
+}

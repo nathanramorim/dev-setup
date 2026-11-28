@@ -30,8 +30,31 @@ _dotfiles_backup_and_link() {
   echo "[link] $dest -> $src"
 }
 
+# Guarda o e-mail do git em ~/.gitconfig.local, que o gitconfig versionado inclui.
+# Se já existir um ~/.gitconfig com e-mail, reaproveita esse e-mail.
+_dotfiles_git_local() {
+  local local_file="$HOME/.gitconfig.local" email=""
+  [[ -f "$local_file" ]] && return 0
+  if [[ -f "$HOME/.gitconfig" && ! -L "$HOME/.gitconfig" ]]; then
+    email="$(git config --file "$HOME/.gitconfig" user.email 2>/dev/null || true)"
+  fi
+  if [[ "${DRY_RUN:-false}" == "true" ]]; then
+    echo "[dry-run] criaria $local_file${email:+ com o e-mail atual}"
+    return 0
+  fi
+  if [[ -n "$email" ]]; then
+    git config --file "$local_file" user.email "$email"
+    echo "[git] e-mail atual salvo em $local_file"
+  else
+    echo "[git] defina seu e-mail: git config --file ~/.gitconfig.local user.email voce@exemplo.com"
+  fi
+}
+
 apply_dotfiles() {
   local repo_dotfiles="$SCRIPT_DIR/dotfiles"
+
+  _dotfiles_git_local
+  _dotfiles_backup_and_link "$repo_dotfiles/gitconfig" "$HOME/.gitconfig"
 
   _dotfiles_backup_and_link "$repo_dotfiles/zshrc" "$HOME/.zshrc"
   _dotfiles_backup_and_link "$repo_dotfiles/p10k.zsh" "$HOME/.p10k.zsh"

@@ -1,0 +1,8 @@
+# Configuração global do git, versionada no dev-setup.
+# O e-mail fica em ~/.gitconfig.local (fora deste repo público).
+[user]
+	name = Nathan Ramos Amorim
+[pull]
+	rebase = false
+[include]
+	path = ~/.gitconfig.local
