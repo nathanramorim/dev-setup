@@ -30,3 +30,4 @@ main
 | feat-801a | feat-801a-readme-leigos-imagem.md | feat/801a-readme-leigos-imagem | — | done |
 | fix-7a62 | fix-7a62-homebrew-nao-instala.md | fix/7a62-homebrew-nao-instala | — | done |
 | fix-b103 | fix-b103-pos-install-path-dotfiles.md | fix/b103-pos-install-path-dotfiles | — | done |
+| feat-935d | feat-935d-menu-abas-sob-demanda.md | feat/935d-menu-abas-sob-demanda | — | todo |

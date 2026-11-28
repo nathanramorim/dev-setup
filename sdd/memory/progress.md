@@ -22,7 +22,6 @@ Feature 83bb — dev-cli-installer  [x] done
 ## Próximo passo
 **Iniciar:** revisar e mergear `feat/inventario-2026` (menu por categoria, 26 instaladores novos, Claude Code nativo, gitconfig).
 **Bloqueios:** —
-**Próxima feature (ideia do usuário):** menu mais rápido: varredura só do que foi escolhido e opções agrupadas em abas por categoria.
 
 ## Handoff extra
 - `feat/83bb-dev-cli-installer` (PR #1), `fix/faa0-selecao-nao-funciona` (PR #2, menu navegável por setas), PR #4 (fix pendente para `main`) e `claude/dry-run-mode-fix-9v8dlq` (PR #8, `--dry-run` sem efeitos reais) já foram mergeados.
