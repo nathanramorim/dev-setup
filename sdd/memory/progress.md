@@ -17,6 +17,7 @@ Feature 83bb — dev-cli-installer  [x] done
 | feat-83bb-05-dotfiles-zsh | feat/83bb-dev-cli-installer | done |
 | feat-83bb-06-hardening-docs | feat/83bb-dev-cli-installer | done |
 | feat-d7e1-inventario-2026 | feat/inventario-2026 | review |
+| fix-7a62-homebrew-nao-instala | fix/7a62-homebrew-nao-instala | todo |
 
 ## Próximo passo
 **Iniciar:** revisar e mergear `feat/inventario-2026` (menu por categoria, 26 instaladores novos, Claude Code nativo, gitconfig).
