@@ -41,7 +41,7 @@ run_doctor() {
   fi
   if [[ -d "/Applications/iTerm.app" ]]; then
     if [[ -f "$HOME/Library/Application Support/iTerm2/DynamicProfiles/dev-setup.json" ]]; then
-      _doc_ok "perfil do iTerm2 com a fonte configurado"
+      _doc_ok "perfil do iTerm2 dev-setup criado (use-o em Perfis > dev-setup se os ícones não aparecerem)"
     else
       _doc_pend "iTerm2 sem o perfil dev-setup (fonte)" "./setup.sh --dotfiles"
     fi

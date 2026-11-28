@@ -81,6 +81,7 @@ configure_iterm() {
     {
       "Name": "dev-setup",
       "Guid": "$guid",
+      "Dynamic Profile Parent Name": "Default",
       "Normal Font": "MesloLGSNFM-Regular 14",
       "Use Non-ASCII Font": false
     }
@@ -88,5 +89,14 @@ configure_iterm() {
 }
 EOF
   defaults write com.googlecode.iterm2 "Default Bookmark Guid" -string "$guid" 2>/dev/null || true
-  echo "[iterm2] perfil dev-setup (MesloLGS Nerd Font 14) definido como padrão — reabra o iTerm2"
+  if [[ ! -f "$HOME/Library/Fonts/MesloLGSNerdFontMono-Regular.ttf" ]]; then
+    echo "[iterm2] aviso: fonte MesloLGSNerdFontMono não encontrada em ~/Library/Fonts" >&2
+  fi
+  if pgrep -x iTerm2 >/dev/null 2>&1; then
+    # Com o iTerm2 aberto, ele sobrescreve o perfil padrão e as janelas atuais mantêm a fonte antiga.
+    echo "[iterm2] perfil dev-setup criado. Com o iTerm2 aberto, ative-o: menu Perfis > dev-setup"
+    echo "         (ou Settings > Profiles > dev-setup > Other Actions > Set as Default) e abra uma janela nova."
+  else
+    echo "[iterm2] perfil dev-setup (MesloLGS Nerd Font Mono 14) definido como padrão"
+  fi
 }
