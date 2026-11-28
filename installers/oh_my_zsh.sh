@@ -4,8 +4,12 @@ set -euo pipefail
 SCRIPT_DIR="${SCRIPT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 source "$SCRIPT_DIR/lib/common.sh"
 
+# Tap de terceiros que versões antigas do setup adicionavam (gera warning de tap não confiável).
+has_legacy_p10k_tap() { brew tap 2>/dev/null | grep -qx "romkatv/powerlevel10k"; }
+
 check() {
-  [[ -d "$HOME/.oh-my-zsh" ]] \
+  ! has_legacy_p10k_tap \
+    && [[ -d "$HOME/.oh-my-zsh" ]] \
     && brew_formula_installed powerlevel10k \
     && brew_formula_installed zsh-autosuggestions \
     && brew_formula_installed zsh-syntax-highlighting \
@@ -16,6 +20,11 @@ install() {
   if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
     KEEP_ZSHRC=yes RUNZSH=no CHSH=no \
       sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+  fi
+  if has_legacy_p10k_tap; then
+    # A fórmula instalada veio do tap; o untap recusa enquanto ela existir. Reinstala pelo core.
+    brew uninstall powerlevel10k 2>/dev/null || true
+    brew untap romkatv/powerlevel10k
   fi
   brew_formula_installed powerlevel10k || brew_install_formula powerlevel10k
   brew_formula_installed zsh-autosuggestions || brew_install_formula zsh-autosuggestions

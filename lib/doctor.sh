@@ -26,7 +26,7 @@ run_doctor() {
   echo
 
   echo "Shell e PATH"
-  if has_cmd brew; then _doc_ok "brew no PATH"; else _doc_pend "brew fora do PATH" "./setup.sh --dotfiles (zshrc carrega o brew shellenv)"; fi
+  if has_cmd brew; then _doc_ok "brew encontrado"; else _doc_pend "brew não instalado" "./setup.sh --only jq (instala o Homebrew)"; fi
   _doc_linked ".zshrc" ".zshrc" "zshrc"
   _doc_linked ".p10k.zsh" ".p10k.zsh" "p10k.zsh"
   _doc_linked ".aliases.zsh" ".aliases.zsh" "aliases.zsh"
@@ -50,7 +50,7 @@ run_doctor() {
   echo
   echo "Homebrew"
   if has_cmd brew && brew tap 2>/dev/null | grep -qx "romkatv/powerlevel10k"; then
-    _doc_pend "tap romkatv/powerlevel10k (gera warning de tap não confiável)" "brew reinstall powerlevel10k && brew untap romkatv/powerlevel10k"
+    _doc_pend "tap romkatv/powerlevel10k (gera warning de tap não confiável)" "./setup.sh --only oh_my_zsh (remove o tap e reinstala o powerlevel10k pelo core)"
   else
     _doc_ok "sem taps de terceiros desnecessários"
   fi

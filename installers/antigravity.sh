@@ -4,7 +4,7 @@ set -euo pipefail
 SCRIPT_DIR="${SCRIPT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 source "$SCRIPT_DIR/lib/common.sh"
 
-check() { has_cmd antigravity; }
+check() { has_cmd agy || has_cmd antigravity || [[ -x "$HOME/.local/bin/agy" ]]; }
 
 install() {
   echo "Aviso: isto vai baixar e executar um script remoto de https://antigravity.google/cli/install.sh"

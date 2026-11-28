@@ -29,7 +29,7 @@ done
 out="$(run_doctor_in "$h" "$h/bin:/usr/bin:/bin")"
 assert_contains "$out" "[ok]       .zshrc aponta" "reconhece .zshrc linkado"
 assert_contains "$out" "tap romkatv/powerlevel10k" "avisa do tap de terceiros"
-assert_contains "$out" "brew untap romkatv/powerlevel10k" "sugere untap"
+assert_contains "$out" "./setup.sh --only oh_my_zsh" "sugere reinstalar via setup"
 rm -rf "$h"
 
 echo "== configure_iterm (dry-run) =="

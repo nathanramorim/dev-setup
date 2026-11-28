@@ -32,10 +32,14 @@ export NVM_DIR="$HOME/.nvm"
 
 # pnpm
 export PNPM_HOME="$HOME/Library/pnpm"
-case ":$PATH:" in
-  *":$PNPM_HOME:"*) ;;
-  *) export PATH="$PNPM_HOME:$PATH" ;;
-esac
+# pnpm novo instala os binários em $PNPM_HOME/bin; versões antigas, em $PNPM_HOME
+for _pnpm_dir in "$PNPM_HOME/bin" "$PNPM_HOME"; do
+  case ":$PATH:" in
+    *":$_pnpm_dir:"*) ;;
+    *) [ -d "$_pnpm_dir" ] && export PATH="$_pnpm_dir:$PATH" ;;
+  esac
+done
+unset _pnpm_dir
 
 # uv / binários locais do usuário
 export PATH="$HOME/.local/bin:$PATH"

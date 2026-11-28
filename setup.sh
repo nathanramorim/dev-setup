@@ -23,6 +23,7 @@ source "$SCRIPT_DIR/lib/dotfiles.sh"
 source "$SCRIPT_DIR/lib/doctor.sh"
 
 parse_args "$@"
+bootstrap_path
 
 if [[ "$SHOW_ABOUT" == "true" ]]; then
   print_banner
