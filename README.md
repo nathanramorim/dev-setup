@@ -40,6 +40,19 @@ No menu as ferramentas aparecem agrupadas por categoria. Você marca só o que q
 
 Todo instalador é idempotente: rodar duas vezes seguidas não falha nem reinstala.
 
+### Dependências
+
+Se você marcar uma ferramenta que precisa de outra, o setup instala a outra antes e avisa na tela. Exemplo: marcou `vercel`, ele instala o `node` primeiro.
+
+| Ferramenta | Precisa de |
+|---|---|
+| `swa`, `vercel`, `codex`, `gemini_cli`, `openclaw`, `forge_sdd` | `node` |
+| `specify` | `uv` |
+| `golangci_lint` | `go` |
+| todas as que vêm do Homebrew | Homebrew (instalado sozinho no começo) |
+
+O resto não depende de nada: `tmux`, `oh_my_zsh` e os apps rodam em qualquer terminal, com ou sem iTerm2. O `./setup.sh --list` mostra o "precisa de" ao lado de cada ferramenta.
+
 ### Segurança sob demanda
 
 O `gitleaks` e o `osv-scanner` não ficam rodando sozinhos. Depois de instalar, rode quando quiser, dentro de qualquer repo:
@@ -75,7 +88,7 @@ dotfiles/               .zshrc, .p10k.zsh, aliases e .gitconfig versionados
 ## Adicionando um novo instalador
 
 1. Crie `installers/<id>.sh` seguindo o contrato dos demais (`check` retorna 0 se já instalado; `install` instala de forma idempotente).
-2. Adicione `<id>` em `TOOL_IDS`, a descrição em `TOOL_DESCS` e a categoria em `TOOL_CATS`, em `lib/registry.sh` (arrays paralelos — o projeto evita `declare -A` para manter compatibilidade com o bash 3.2 do macOS).
+2. Adicione `<id>` em `TOOL_IDS`, a descrição em `TOOL_DESCS`, a categoria em `TOOL_CATS` e as dependências em `TOOL_DEPS`, em `lib/registry.sh` (arrays paralelos — o projeto evita `declare -A` para manter compatibilidade com o bash 3.2 do macOS).
 3. `chmod +x installers/<id>.sh`.
 4. Rode os testes: `for t in tests/test_*.sh; do bash $t; done` (o `test_registry.sh` confere se o id novo está completo).
 
@@ -84,7 +97,7 @@ dotfiles/               .zshrc, .p10k.zsh, aliases e .gitconfig versionados
 
 | Versão | Novidades |
 |---|---|
-| 0.2.0 | Menu por categoria, 26 ferramentas novas (cloud, IA, containers, segurança e apps), Claude Code pelo instalador nativo e `.gitconfig` nos dotfiles. |
+| 0.2.0 | Menu por categoria, 26 ferramentas novas (cloud, IA, containers, segurança e apps), Claude Code pelo instalador nativo `.gitconfig` nos dotfiles e instalação automática das dependências. |
 | 0.1.0 | Primeira versão: menu interativo e instaladores idempotentes para o essencial de um Mac novo. |
 
 ## Compatibilidade

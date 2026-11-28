@@ -16,6 +16,25 @@ echo "== registro =="
 assert_eq "${#TOOL_IDS[@]}" "${#TOOL_DESCS[@]}" "TOOL_IDS e TOOL_DESCS têm o mesmo tamanho"
 assert_eq "${#TOOL_IDS[@]}" "${#TOOL_CATS[@]}" "TOOL_IDS e TOOL_CATS têm o mesmo tamanho"
 
+assert_eq "${#TOOL_IDS[@]}" "${#TOOL_DEPS[@]}" "TOOL_IDS e TOOL_DEPS têm o mesmo tamanho"
+for i in "${!TOOL_IDS[@]}"; do
+  for dep in ${TOOL_DEPS[$i]}; do
+    known=no; tool_desc "$dep" >/dev/null && known=yes
+    assert_eq yes "$known" "dependência $dep de ${TOOL_IDS[$i]} existe no registro"
+  done
+done
+
+echo
+echo "== resolve_with_deps =="
+order="$(resolve_with_deps vercel codex specify golangci_lint 2>/dev/null | xargs)"
+assert_eq "node vercel codex uv specify go golangci_lint" "$order" "dependências vêm antes e sem repetir"
+order="$(resolve_with_deps node vercel 2>/dev/null | xargs)"
+assert_eq "node vercel" "$order" "dependência já marcada não duplica"
+order="$(resolve_with_deps tmux 2>/dev/null | xargs)"
+assert_eq "tmux" "$order" "tmux não puxa nada (roda em qualquer terminal)"
+msg="$(resolve_with_deps vercel 2>&1 >/dev/null)"
+assert_contains "$msg" "[dependência] node (necessário para vercel)" "avisa a dependência que entrou a mais"
+
 dups="$(printf '%s\n' "${TOOL_IDS[@]}" | sort | uniq -d)"
 assert_eq "" "$dups" "nenhum id repetido"
 
