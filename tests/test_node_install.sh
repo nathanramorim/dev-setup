@@ -221,87 +221,68 @@ test_node_check_fails_when_only_nvm_present_no_version
 test_node_second_run_does_not_reinstall
 
 echo
-echo "== installers/claude_code.sh =="
+echo "== installers/claude_code.sh (instalador nativo) =="
 
-test_claude_code_check_finds_npm_via_nvm_default() {
+test_claude_code_native_install() {
   local workdir
   workdir="$(mktemp -d)"
   trap 'rm -rf "$workdir"' RETURN
 
-  local home_dir="$workdir/home" nvm_dir="$workdir/nvm" fake_bin="$workdir/bin"
-  mkdir -p "$home_dir"
+  local home_dir="$workdir/home" fake_bin="$workdir/bin"
+  mkdir -p "$home_dir" "$fake_bin"
 
-  local stub="$workdir/fake_nvm.sh"
-  write_fake_nvm_stub "$stub"
-  install_stub_node "$home_dir" "$nvm_dir" "$stub" "$fake_bin"
+  # curl fake: devolve um "install.sh" que cria o binário em ~/.local/bin,
+  # como o instalador oficial faz, sem rede.
+  cat > "$fake_bin/curl" <<'EOF2'
+#!/usr/bin/env bash
+cat <<'SCRIPT'
+mkdir -p "$HOME/.local/bin"
+printf '#!/bin/sh\necho claude-stub\n' > "$HOME/.local/bin/claude"
+chmod +x "$HOME/.local/bin/claude"
+SCRIPT
+EOF2
+  chmod +x "$fake_bin/curl"
 
-  # PATH deliberadamente sem node/npm/claude — só /usr/bin:/bin — pra provar
-  # que é o carregamento do nvm (load_default_node) que resolve o npm, e não
-  # um PATH herdado por acidente do processo do node.sh anterior.
-  local out exit_code
-  out="$(
-    HOME="$home_dir" \
-    NVM_DIR="$nvm_dir" \
-    SCRIPT_DIR="$REPO_DIR" \
-    PATH="/usr/bin:/bin" \
-    "$CLAUDE_CODE_SH" check 2>&1
-  )"
+  local exit_code
+  HOME="$home_dir" SCRIPT_DIR="$REPO_DIR" PATH="$fake_bin:/usr/bin:/bin" \
+    "$CLAUDE_CODE_SH" check >/dev/null 2>&1
   exit_code=$?
-  assert_false "$exit_code" "claude_code.sh check retorna != 0 antes de instalar (claude ainda não existe)"
+  assert_false "$exit_code" "claude_code.sh check retorna != 0 antes de instalar"
 
-  local has_npm_error="nao"
-  [[ "$out" == *"npm não encontrado"* ]] && has_npm_error="sim"
-  assert_eq "nao" "$has_npm_error" \
-    "claude_code.sh check não imprime erro de 'npm não encontrado' (npm existe via nvm, só falta o claude)"
-
-  out="$(
-    HOME="$home_dir" \
-    NVM_DIR="$nvm_dir" \
-    SCRIPT_DIR="$REPO_DIR" \
-    PATH="/usr/bin:/bin" \
-    "$CLAUDE_CODE_SH" install 2>&1
-  )"
+  local out
+  out="$(HOME="$home_dir" SCRIPT_DIR="$REPO_DIR" PATH="$fake_bin:/usr/bin:/bin" \
+    "$CLAUDE_CODE_SH" install 2>&1)"
   exit_code=$?
-  assert_true "$exit_code" "claude_code.sh install sai com status 0 (encontrou npm via nvm, sem PATH herdado)"
+  assert_true "$exit_code" "claude_code.sh install sai com status 0 sem precisar de Node"
+  assert_contains "$out" "claude.ai/install.sh" "claude_code.sh install avisa a origem do instalador"
 
-  out="$(
-    HOME="$home_dir" \
-    NVM_DIR="$nvm_dir" \
-    SCRIPT_DIR="$REPO_DIR" \
-    PATH="/usr/bin:/bin" \
-    "$CLAUDE_CODE_SH" check 2>&1
-  )"
+  HOME="$home_dir" SCRIPT_DIR="$REPO_DIR" PATH="$fake_bin:/usr/bin:/bin" \
+    "$CLAUDE_CODE_SH" check >/dev/null 2>&1
   exit_code=$?
-  assert_true "$exit_code" "claude_code.sh check retorna 0 depois do install"
+  assert_true "$exit_code" "claude_code.sh check retorna 0 depois do install (~/.local/bin/claude)"
 }
 
-test_claude_code_install_fails_clearly_without_node() {
+echo
+echo "== npm_global_install (ex.: installers/vercel.sh) =="
+
+test_npm_global_install_fails_clearly_without_node() {
   local workdir
   workdir="$(mktemp -d)"
   trap 'rm -rf "$workdir"' RETURN
-
-  local home_dir="$workdir/home" nvm_dir="$workdir/nvm-inexistente"
-  mkdir -p "$home_dir"
+  mkdir -p "$workdir/home"
 
   local out exit_code
-  out="$(
-    HOME="$home_dir" \
-    NVM_DIR="$nvm_dir" \
-    SCRIPT_DIR="$REPO_DIR" \
-    PATH="/usr/bin:/bin" \
-    "$CLAUDE_CODE_SH" install 2>&1
-  )"
+  out="$(HOME="$workdir/home" NVM_DIR="$workdir/nvm-inexistente" SCRIPT_DIR="$REPO_DIR" \
+    PATH="/usr/bin:/bin" "$REPO_DIR/installers/vercel.sh" install 2>&1)"
   exit_code=$?
 
-  assert_false "$exit_code" "claude_code.sh install falha sem node/npm disponível"
-  assert_contains "$out" "npm não encontrado" \
-    "claude_code.sh install imprime a mensagem de erro esperada"
-  assert_contains "$out" "./setup.sh --only node" \
-    "claude_code.sh install orienta a rodar o installer node primeiro"
+  assert_false "$exit_code" "vercel.sh install falha sem node/npm disponível"
+  assert_contains "$out" "npm não encontrado" "vercel.sh install imprime a mensagem de erro esperada"
+  assert_contains "$out" "./setup.sh --only node" "vercel.sh install orienta a rodar o installer node primeiro"
 }
 
-test_claude_code_check_finds_npm_via_nvm_default
-test_claude_code_install_fails_clearly_without_node
+test_claude_code_native_install
+test_npm_global_install_fails_clearly_without_node
 
 test_suite_summary
 exit $?

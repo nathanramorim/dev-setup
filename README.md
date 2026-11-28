@@ -33,22 +33,29 @@ Não precisa entender de programação para usar: é só rodar um comando no Ter
 
 ## Ferramentas cobertas
 
-| id | Ferramenta |
-|---|---|
-| `node` | Node.js (LTS) via `nvm`, definido como alias `default` |
-| `dotnet` | .NET SDK |
-| `gh` | GitHub CLI |
-| `vscode` | VS Code |
-| `dbeaver` | DBeaver |
-| `bruno` | Bruno (API/E2E) |
-| `iterm2` | iTerm2 |
-| `uv` | uv (gerenciador Python) |
-| `pnpm` | pnpm |
-| `oh_my_zsh` | oh-my-zsh + Powerlevel10k + zsh-autosuggestions + zsh-syntax-highlighting |
-| `claude_code` | Claude Code CLI |
-| `antigravity` | Antigravity CLI |
+No menu as ferramentas aparecem agrupadas por categoria. Você marca só o que quiser.
+
+| Categoria | id | Ferramenta |
+|---|---|---|
 
 Todo instalador é idempotente: rodar duas vezes seguidas não falha nem reinstala.
+
+### Segurança sob demanda
+
+O `gitleaks` e o `osv-scanner` não ficam rodando sozinhos. Depois de instalar, rode quando quiser, dentro de qualquer repo:
+
+```bash
+scan-segredos   # gitleaks: procura senha, token e chave no histórico do repo
+scan-vulns      # osv-scanner: procura dependência com vulnerabilidade conhecida
+```
+
+### Git
+
+`./setup.sh --dotfiles` também liga o `~/.gitconfig` ao `dotfiles/gitconfig`. O seu e-mail fica em `~/.gitconfig.local`, fora deste repo público. Se já existir um `~/.gitconfig` com e-mail, ele é copiado para lá sozinho.
+
+### Fica de fora (instale na mão)
+
+Itens sem instalação automática ou de uso privado: `chatin-cli` (repo privado), `rea-agents`, `javascript-obfuscator`, Harness Studio, Orca e o Lacuna Web PKI (certificado digital).
 
 ## Estrutura
 
@@ -62,20 +69,22 @@ lib/registry.sh         registro de ferramentas + orquestração
 lib/banner.sh           banner de abertura
 lib/dotfiles.sh         restauração de dotfiles (symlink + backup)
 installers/<tool>.sh    um instalador por ferramenta (contrato: `check`/`install`)
-dotfiles/               .zshrc, .p10k.zsh e aliases versionados
+dotfiles/               .zshrc, .p10k.zsh, aliases e .gitconfig versionados
 ```
 
 ## Adicionando um novo instalador
 
 1. Crie `installers/<id>.sh` seguindo o contrato dos demais (`check` retorna 0 se já instalado; `install` instala de forma idempotente).
-2. Adicione `<id>` em `TOOL_IDS` e a descrição correspondente em `TOOL_DESCS`, em `lib/registry.sh` (arrays paralelos — o projeto evita `declare -A` para manter compatibilidade com o bash 3.2 do macOS).
+2. Adicione `<id>` em `TOOL_IDS`, a descrição em `TOOL_DESCS` e a categoria em `TOOL_CATS`, em `lib/registry.sh` (arrays paralelos — o projeto evita `declare -A` para manter compatibilidade com o bash 3.2 do macOS).
 3. `chmod +x installers/<id>.sh`.
+4. Rode os testes: `for t in tests/test_*.sh; do bash $t; done` (o `test_registry.sh` confere se o id novo está completo).
 
 
 ## Versões
 
 | Versão | Novidades |
 |---|---|
+| 0.2.0 | Menu por categoria, 26 ferramentas novas (cloud, IA, containers, segurança e apps), Claude Code pelo instalador nativo e `.gitconfig` nos dotfiles. |
 | 0.1.0 | Primeira versão: menu interativo e instaladores idempotentes para o essencial de um Mac novo. |
 
 ## Compatibilidade

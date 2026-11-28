@@ -16,9 +16,10 @@ Feature 83bb — dev-cli-installer  [x] done
 | feat-83bb-04-instaladores-ia | feat/83bb-dev-cli-installer | done |
 | feat-83bb-05-dotfiles-zsh | feat/83bb-dev-cli-installer | done |
 | feat-83bb-06-hardening-docs | feat/83bb-dev-cli-installer | done |
+| feat-d7e1-inventario-2026 | feat/inventario-2026 | review |
 
 ## Próximo passo
-**Iniciar:** revisar/mergear `fix/6b3f-node-install-incompleto` (fix: instalador `node` só instalava o `nvm`, sem Node/npm de fato).
+**Iniciar:** revisar e mergear `feat/inventario-2026` (menu por categoria, 26 instaladores novos, Claude Code nativo, gitconfig).
 **Bloqueios:** —
 
 ## Handoff extra
