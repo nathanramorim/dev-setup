@@ -8,7 +8,7 @@ source "$TESTS_DIR/test_helpers.sh"
 
 run_doctor_in() { # $1 = HOME, $2 = PATH
   HOME="$1" PATH="$2" SCRIPT_DIR="$REPO_DIR" bash -c '
-    source "$SCRIPT_DIR/lib/common.sh"; source "$SCRIPT_DIR/lib/registry.sh"; source "$SCRIPT_DIR/lib/doctor.sh"
+    source "$SCRIPT_DIR/lib/common.sh"; source "$SCRIPT_DIR/lib/registry.sh"; source "$SCRIPT_DIR/lib/dotfiles.sh"; source "$SCRIPT_DIR/lib/doctor.sh"
     run_doctor; echo "EXIT=$?"' 2>&1
 }
 
@@ -22,8 +22,10 @@ assert_contains "$out" "EXIT=1" "sai com 1 quando há pendências"
 echo "== doctor: dotfiles linkados, tap indesejado =="
 mkdir -p "$h/bin"
 printf '#!/bin/sh\ncase "$1" in tap) echo romkatv/powerlevel10k;; list) exit 0;; esac\n' > "$h/bin/brew"; chmod +x "$h/bin/brew"
-ln -s "$REPO_DIR/dotfiles/zshrc" "$h/.zshrc"; ln -s "$REPO_DIR/dotfiles/p10k.zsh" "$h/.p10k.zsh"
-ln -s "$REPO_DIR/dotfiles/aliases.zsh" "$h/.aliases.zsh"; ln -s "$REPO_DIR/dotfiles/gitconfig" "$h/.gitconfig"
+mkdir -p "$h/.dev-setup"; cp -R "$REPO_DIR/dotfiles" "$h/.dev-setup/dotfiles"
+for pair in zshrc:.zshrc p10k.zsh:.p10k.zsh aliases.zsh:.aliases.zsh gitconfig:.gitconfig; do
+  ln -s "$h/.dev-setup/dotfiles/${pair%%:*}" "$h/${pair##*:}"
+done
 out="$(run_doctor_in "$h" "$h/bin:/usr/bin:/bin")"
 assert_contains "$out" "[ok]       .zshrc aponta" "reconhece .zshrc linkado"
 assert_contains "$out" "tap romkatv/powerlevel10k" "avisa do tap de terceiros"

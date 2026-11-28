@@ -6,6 +6,7 @@ ALL=false
 ONLY=""
 DOTFILES=false
 DOCTOR=false
+NO_DOTFILES=false
 SHOW_LIST=false
 SHOW_ABOUT=false
 
@@ -19,6 +20,7 @@ Uso: ./setup.sh [flags]
   --only a,b,c        Instala apenas as ferramentas informadas (ids de --list)
   --dry-run           Mostra o que seria instalado, sem instalar nada
   --dotfiles          Restaura a configuração de zsh (dotfiles versionados)
+  --no-dotfiles       Não aplica os dotfiles ao fim do setup
   --doctor            Diagnostica o ambiente (PATH, dotfiles, fonte, taps) sem instalar nada
   -h, --help          Mostra esta ajuda
 EOF
@@ -34,6 +36,7 @@ parse_args() {
       --only=*) ONLY="${1#*=}"; shift ;;
       --dry-run) DRY_RUN=true; shift ;;
       --dotfiles) DOTFILES=true; shift ;;
+      --no-dotfiles) NO_DOTFILES=true; shift ;;
       --doctor) DOCTOR=true; shift ;;
       -h|--help) usage; exit 0 ;;
       *) echo "Flag desconhecida: $1" >&2; usage >&2; exit 1 ;;

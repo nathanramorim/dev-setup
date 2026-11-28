@@ -50,8 +50,26 @@ _dotfiles_git_local() {
   fi
 }
 
+# Local estável dos dotfiles: os links do $HOME apontam para cá, não para a pasta
+# de onde o setup rodou (ex.: Downloads), que o usuário pode apagar ou mover.
+dotfiles_home() { echo "${DEV_SETUP_HOME:-$HOME/.dev-setup}/dotfiles"; }
+
+_dotfiles_sync() {
+  local dest
+  dest="$(dotfiles_home)"
+  if [[ "${DRY_RUN:-false}" == "true" ]]; then
+    echo "[dry-run] copiaria dotfiles para $dest"
+    return 0
+  fi
+  mkdir -p "$dest"
+  cp -R "$SCRIPT_DIR/dotfiles/." "$dest/"
+  echo "[dotfiles] copiados para $dest"
+}
+
 apply_dotfiles() {
-  local repo_dotfiles="$SCRIPT_DIR/dotfiles"
+  _dotfiles_sync
+  local repo_dotfiles
+  repo_dotfiles="$(dotfiles_home)"
 
   _dotfiles_git_local
   _dotfiles_backup_and_link "$repo_dotfiles/gitconfig" "$HOME/.gitconfig"

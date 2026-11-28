@@ -12,7 +12,7 @@ _doc_pend() {
 }
 
 _doc_linked() {
-  local name="$1" dest="$HOME/$2" src="$SCRIPT_DIR/dotfiles/$3"
+  local name="$1" dest="$HOME/$2" src="$(dotfiles_home)/$3"
   if [[ -L "$dest" && "$(readlink "$dest")" == "$src" ]]; then
     _doc_ok "$name aponta para o dotfile versionado"
   else
