@@ -57,14 +57,16 @@ if [[ "$DOTFILES" == "true" ]]; then
   exit 0
 fi
 
-ensure_homebrew
-
 selected=()
 if [[ "$ALL" == "true" ]]; then
   selected=("${TOOL_IDS[@]}")
 elif [[ -n "$ONLY" ]]; then
   IFS=',' read -ra selected <<< "$ONLY"
 else
+  # O menu vem primeiro; só o `check` (em paralelo) roda antes, para travar o que já está instalado.
+  echo "Verificando o que já está instalado..."
+  INSTALLED="$(scan_installed)"
+  export INSTALLED
   # shellcheck disable=SC2207
   selected=($(interactive_menu))
 fi
@@ -77,6 +79,11 @@ fi
 # Coloca as dependências antes de quem precisa delas (ex.: node antes do vercel).
 # shellcheck disable=SC2207
 selected=($(resolve_with_deps "${selected[@]}"))
+
+# O Homebrew só é instalado se alguma ferramenta escolhida precisar dele.
+if any_needs_brew "${selected[@]}"; then
+  ensure_homebrew || exit 1
+fi
 
 status=0
 for tool in "${selected[@]}"; do
@@ -91,6 +98,6 @@ if [[ "$NO_DOTFILES" != "true" ]]; then
 fi
 
 echo
-run_doctor || true
+run_doctor quick || true
 
 exit "$status"

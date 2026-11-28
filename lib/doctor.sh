@@ -55,19 +55,21 @@ run_doctor() {
     _doc_ok "sem taps de terceiros desnecessários"
   fi
 
-  echo
-  echo "Ferramentas do registro"
-  local i id missing=""
-  for i in "${!TOOL_IDS[@]}"; do
-    id="${TOOL_IDS[$i]}"
-    [[ -x "$SCRIPT_DIR/installers/$id.sh" ]] || continue
-    "$SCRIPT_DIR/installers/$id.sh" check >/dev/null 2>&1 || missing="$missing $id"
-  done
-  if [[ -n "$missing" ]]; then
-    echo "  [info]     não instaladas:$missing"
-    echo "             instale com: ./setup.sh --only <id>"
-  else
-    _doc_ok "todas as ferramentas do registro instaladas"
+  if [[ "${1:-}" != "quick" ]]; then
+    echo
+    echo "Ferramentas do registro"
+    local i id missing=""
+    for i in "${!TOOL_IDS[@]}"; do
+      id="${TOOL_IDS[$i]}"
+      [[ -x "$SCRIPT_DIR/installers/$id.sh" ]] || continue
+      "$SCRIPT_DIR/installers/$id.sh" check >/dev/null 2>&1 || missing="$missing $id"
+    done
+    if [[ -n "$missing" ]]; then
+      echo "  [info]     não instaladas:$missing"
+      echo "             instale com: ./setup.sh --only <id>"
+    else
+      _doc_ok "todas as ferramentas do registro instaladas"
+    fi
   fi
 
   echo

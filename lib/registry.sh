@@ -274,3 +274,34 @@ run_installer() {
   echo "[instalando] $tool ($desc)..."
   "$script" install
 }
+
+# Retorna 0 se o installer do id usa o Homebrew (o brew só é instalado se alguém precisar).
+tool_needs_brew() {
+  grep -q 'brew' "$SCRIPT_DIR/installers/$1.sh" 2>/dev/null
+}
+
+# Retorna 0 se algum dos ids recebidos precisa do Homebrew.
+any_needs_brew() {
+  local t
+  for t in "$@"; do
+    tool_needs_brew "$t" && return 0
+  done
+  return 1
+}
+
+# Roda o `check` de todos os installers em paralelo e imprime os ids já instalados,
+# separados por espaço. Bash 3.2: jobs em background + `wait`, resultado em arquivos.
+scan_installed() {
+  local dir id i out=""
+  dir="$(mktemp -d)"
+  for id in "${TOOL_IDS[@]}"; do
+    [[ -x "$SCRIPT_DIR/installers/$id.sh" ]] || continue
+    ( "$SCRIPT_DIR/installers/$id.sh" check >/dev/null 2>&1 && : > "$dir/$id" ) &
+  done
+  wait
+  for id in "${TOOL_IDS[@]}"; do
+    [[ -e "$dir/$id" ]] && out="$out $id"
+  done
+  rm -rf "$dir"
+  echo "$out"
+}
