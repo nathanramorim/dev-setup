@@ -2,7 +2,7 @@
 
 **Branch:** `fix/7a62-homebrew-nao-instala`
 **Base:** `main`
-**Status:** `todo`
+**Status:** `done`
 
 ## Bug reportado
 Em máquina macOS sem Homebrew, `./setup.sh` aborta na instalação do brew:
@@ -34,9 +34,9 @@ Insufficient permissions to install Homebrew to "/opt/homebrew".
 ```
 
 ## Tarefas
-- [ ] **7a62-1** Ajustar `ensure_homebrew` em `lib/detect_os.sh` (sudo -v, TTY vs não TTY, checagem de erro)
-- [ ] **7a62-2** Teste com mock de `curl`/`sudo`/`brew` em `tests/`
-- [ ] **7a62-3** Validar `bash -n` e `--dry-run`
+- [x] **7a62-1** Ajustar `ensure_homebrew` em `lib/detect_os.sh` (sudo -v, TTY vs não TTY, checagem de erro)
+- [x] **7a62-2** Teste com mock de `curl`/`sudo`/`brew` em `tests/`
+- [x] **7a62-3** Validar `bash -n` e `--dry-run`
 
 ## Arquivos prováveis
 ```
