@@ -50,7 +50,7 @@ run_doctor() {
   echo
   echo "Homebrew"
   if has_cmd brew && brew tap 2>/dev/null | grep -qx "romkatv/powerlevel10k"; then
-    _doc_pend "tap romkatv/powerlevel10k (gera warning de tap não confiável)" "brew reinstall powerlevel10k && brew untap romkatv/powerlevel10k"
+    _doc_pend "tap romkatv/powerlevel10k (gera warning de tap não confiável)" "./setup.sh --only oh_my_zsh (remove o tap e reinstala o powerlevel10k pelo core)"
   else
     _doc_ok "sem taps de terceiros desnecessários"
   fi

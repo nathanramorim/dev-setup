@@ -33,3 +33,4 @@ main
 | feat-935d | feat-935d-menu-abas-sob-demanda.md | feat/935d-menu-abas-sob-demanda | — | review |
 | fix-72b4 | fix-72b4-iterm-fonte-nao-aplicada.md | fix/72b4-iterm-fonte-nao-aplicada | — | done |
 | fix-3aa8 | fix-3aa8-dotfiles-sempre.md | fix/3aa8-dotfiles-sempre | — | done |
+| fix-ade0 | fix-ade0-tap-e-path.md | fix/ade0-tap-e-path | — | done |
