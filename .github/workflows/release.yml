@@ -1,0 +1,32 @@
+name: release
+
+# Cria a tag e o GitHub Release com o zip do código. Disparo manual (Actions > release > Run workflow).
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versão da tag (ex.: v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testes
+        run: |
+          for t in tests/test_*.sh; do bash "$t"; done
+      - name: Zip
+        run: |
+          git archive --format=zip --prefix="dev-setup-${{ inputs.version }}/" \
+            -o "dev-setup-${{ inputs.version }}.zip" HEAD
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.version }}" "dev-setup-${{ inputs.version }}.zip" \
+            --target "${{ github.sha }}" --title "dev-setup ${{ inputs.version }}" --generate-notes
