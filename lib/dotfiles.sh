@@ -77,8 +77,21 @@ apply_dotfiles() {
   _dotfiles_backup_and_link "$repo_dotfiles/zshrc" "$HOME/.zshrc"
   _dotfiles_backup_and_link "$repo_dotfiles/p10k.zsh" "$HOME/.p10k.zsh"
   _dotfiles_backup_and_link "$repo_dotfiles/aliases.zsh" "$HOME/.aliases.zsh"
+  _dotfiles_backup_and_link "$repo_dotfiles/tmux.conf" "$HOME/.tmux.conf"
+  install_tmux_plugins
 
   configure_iterm
+}
+
+# Instala os plugins do tmux.conf quando o TPM já existe (idempotente).
+install_tmux_plugins() {
+  local tpm="$HOME/.tmux/plugins/tpm/bin/install_plugins"
+  [[ -x "$tpm" ]] || return 0
+  if [[ "${DRY_RUN:-false}" == "true" ]]; then
+    echo "[dry-run] instalaria os plugins do tmux"
+    return 0
+  fi
+  "$tpm" >/dev/null 2>&1 && echo "[tmux] plugins instalados" || echo "[tmux] aviso: falha ao instalar plugins (rode prefix + I no tmux)" >&2
 }
 
 # Perfil do iTerm2 com a fonte Nerd Font, definido como padrão (idempotente).
