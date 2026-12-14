@@ -9,7 +9,6 @@ TMUX_PLUGIN_PINS=(
   "tmux-plugins/tmux-resurrect cff343cf9e81983d3da0c8562b01616f12e8d548"
   "tmux-plugins/tmux-continuum 0698e8f4b17d6454c71bf5212895ec055c578da0"
   "tmux-plugins/tmux-yank acfd36e4fcba99f8310a7dfb432111c242fe7392"
-  "christoomey/vim-tmux-navigator fb217852efb294a50a10507fc8d53709696b6e23"
   "catppuccin/tmux 32d0a8d95d562dd064a62a09d41af136561ae659"
 )
 

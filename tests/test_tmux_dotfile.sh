@@ -20,6 +20,8 @@ if command -v tmux >/dev/null 2>&1; then
   assert_eq ok "$r" "tmux.conf carrega sem erro"
   assert_eq "escape-time 0" "$(tmux -L "$sock" show -sg escape-time 2>/dev/null)" "Esc sem atraso"
   assert_eq "extended-keys on" "$(tmux -L "$sock" show -s extended-keys 2>/dev/null)" "Shift+Enter chega ao Claude"
+  keys="$(tmux -L "$sock" list-keys -T root 2>/dev/null | grep -cE '^bind-key +-T root +C-[jkl] ' || true)"
+  assert_eq 0 "$keys" "Ctrl+j, Ctrl+k e Ctrl+l chegam ao Claude"
   tmux -L "$sock" kill-server >/dev/null 2>&1
 fi
 rm -rf "$w"
