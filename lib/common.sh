@@ -48,5 +48,6 @@ npm_global_install() {
     echo "npm não encontrado. Instale o Node.js primeiro (./setup.sh --only node)." >&2
     return 1
   fi
+  echo "npm: instalando $1"
   npm install -g "$1"
 }

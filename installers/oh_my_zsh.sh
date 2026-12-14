@@ -3,6 +3,7 @@
 set -euo pipefail
 SCRIPT_DIR="${SCRIPT_DIR:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 source "$SCRIPT_DIR/lib/common.sh"
+source "$SCRIPT_DIR/lib/verified.sh"
 
 # Tap de terceiros que versões antigas do setup adicionavam (gera warning de tap não confiável).
 has_legacy_p10k_tap() { brew tap 2>/dev/null | grep -qx "romkatv/powerlevel10k"; }
@@ -18,8 +19,8 @@ check() {
 
 install() {
   if [[ ! -d "$HOME/.oh-my-zsh" ]]; then
-    KEEP_ZSHRC=yes RUNZSH=no CHSH=no \
-      sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)"
+    echo "oh-my-zsh: commit ${OH_MY_ZSH_COMMIT:0:7}"
+    git_fetch_pinned ohmyzsh/ohmyzsh "$OH_MY_ZSH_COMMIT" "$HOME/.oh-my-zsh" master
   fi
   if has_legacy_p10k_tap; then
     # A fórmula instalada veio do tap; o untap recusa enquanto ela existir. Reinstala pelo core.

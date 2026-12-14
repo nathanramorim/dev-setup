@@ -10,6 +10,7 @@ REPO_DIR="$(cd "$TESTS_DIR/.." && pwd)"
 
 # shellcheck source=tests/test_helpers.sh
 source "$TESTS_DIR/test_helpers.sh"
+export ITERM_APP=/nao/existe  # não mexe no iTerm de quem roda o teste
 
 echo "== ensure_homebrew (DRY_RUN=true) =="
 

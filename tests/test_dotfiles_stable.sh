@@ -5,6 +5,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$TESTS_DIR/.." && pwd)"
 # shellcheck source=tests/test_helpers.sh
 source "$TESTS_DIR/test_helpers.sh"
+export ITERM_APP=/nao/existe  # não mexe no iTerm de quem roda o teste
 
 w="$(mktemp -d)"; mkdir -p "$w/home" "$w/src"
 cp -R "$REPO_DIR/dotfiles" "$w/src/dotfiles"
