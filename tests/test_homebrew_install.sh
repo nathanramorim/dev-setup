@@ -13,7 +13,9 @@ source "$TESTS_DIR/test_helpers.sh"
 run_case() {
   local tty="$1" sudo_ok="$2" w
   w="$(mktemp -d)"; mkdir -p "$w/bin"
-  printf '#!/bin/sh\necho "echo INSTALADOR NONINT=[\${NONINTERACTIVE:-}]"\n' > "$w/bin/curl"
+  printf 'echo "INSTALADOR NONINT=[${NONINTERACTIVE:-}]"\n' > "$w/install.sh"
+  # curl falso: "baixa" o instalador de mentira para o destino pedido (-fsSL -o destino url).
+  printf '#!/bin/sh\ncp "%s/install.sh" "$3"\n' "$w" > "$w/bin/curl"
   if [[ "$sudo_ok" == "true" ]]; then
     printf '#!/bin/sh\necho "sudo $*" >> "$LOG"\nexit 0\n' > "$w/bin/sudo"
   else
@@ -23,6 +25,7 @@ run_case() {
   local out code
   out="$(LOG="$w/log" PATH="$w/bin:/usr/bin:/bin" DRY_RUN=false bash -c '
     source "'"$REPO_DIR"'/lib/detect_os.sh"
+    [[ "'"${3:-}"'" == "adulterado" ]] || HOMEBREW_INSTALL_SHA256="$(shasum -a 256 "'"$w"'/install.sh" | cut -d" " -f1)"
     brew_prefix() { echo "'"$w"'/brewroot"; }
     mkdir -p "$(brew_prefix)/bin"
     printf "#!/bin/sh\necho true\n" > "$(brew_prefix)/bin/brew"; chmod +x "$(brew_prefix)/bin/brew"
@@ -48,6 +51,11 @@ assert_contains "$r" "sem sudo sem senha" "sem TTY: mensagem acionável"
 
 r="$(run_case false true)"
 assert_contains "$r" "NONINT=[1]" "sem TTY com sudo -n ok: usa NONINTERACTIVE=1"
+
+r="$(run_case false true adulterado)"
+assert_eq "1" "${r%%|*}" "checksum diferente => exit 1"
+assert_contains "$r" "não confere" "checksum diferente: avisa"
+[[ "$r" != *"INSTALADOR"* ]]; assert_true $? "checksum diferente: nada é executado"
 
 echo
 echo "Testes: $TESTS_RUN, falhas: $TESTS_FAILED"

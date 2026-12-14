@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Detecção de SO, arquitetura e path do Homebrew.
+source "$(dirname "${BASH_SOURCE[0]}")/verified.sh"
 
 os_name() {
   case "$(uname -s)" in
@@ -54,13 +55,11 @@ ensure_homebrew() {
     return 0
   fi
 
-  echo "Homebrew não encontrado — instalando..."
-  local url="https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh"
+  echo "Homebrew não encontrado — instalando (instalador no commit ${HOMEBREW_INSTALL_COMMIT:0:7})..."
   local script
-  if ! script="$(curl -fsSL "$url")"; then
-    echo "Erro: falha ao baixar o instalador do Homebrew." >&2
-    return 1
-  fi
+  script="$(mktemp)"
+  download_verified "https://raw.githubusercontent.com/Homebrew/install/$HOMEBREW_INSTALL_COMMIT/install.sh" \
+    256 "$HOMEBREW_INSTALL_SHA256" "$script" || return 1
 
   if _has_tty; then
     # Interativo: o instalador precisa da senha do sudo (NONINTERACTIVE=1 exige sudo sem senha).
@@ -69,15 +68,17 @@ ensure_homebrew() {
       echo "Erro: sudo indisponível. O usuário precisa ser administrador do macOS." >&2
       return 1
     fi
-    /bin/bash -c "$script" || { echo "Erro: instalação do Homebrew falhou." >&2; return 1; }
+    /bin/bash "$script" || { echo "Erro: instalação do Homebrew falhou." >&2; return 1; }
   else
     # Sem TTY (CI/pipe): só funciona com sudo sem senha.
     if ! sudo -n true 2>/dev/null; then
       echo "Erro: sem terminal interativo e sem sudo sem senha. Rode ./setup.sh num terminal ou instale o Homebrew manualmente (https://brew.sh)." >&2
       return 1
     fi
-    NONINTERACTIVE=1 /bin/bash -c "$script" || { echo "Erro: instalação do Homebrew falhou." >&2; return 1; }
+    NONINTERACTIVE=1 /bin/bash "$script" || { echo "Erro: instalação do Homebrew falhou." >&2; return 1; }
   fi
+
+  rm -f "$script"
 
   if [[ ! -x "$(brew_prefix)/bin/brew" ]]; then
     echo "Erro: brew não encontrado em $(brew_prefix) após a instalação." >&2

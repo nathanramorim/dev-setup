@@ -89,28 +89,29 @@ NPM_EOF
 STUB_EOF
 }
 
-# Fake curl: em vez de baixar o installer real do nvm, copia o stub acima para
-# $NVM_DIR/nvm.sh (lido em tempo de execução, via env do processo que chama o
-# fake curl) e imprime um script vazio no stdout — o que o `| bash` de node.sh
-# vai "executar" sem efeito nenhum, já que o trabalho real é o side effect acima.
-write_fake_curl() {
+# git falso: em vez de baixar o nvm, o "checkout" copia o stub acima como nvm.sh
+# e o "rev-parse" devolve o commit pedido no "fetch". Sem rede.
+write_fake_git() {
   local fake_bin="$1" stub_path="$2" marker="${3:-}"
-  cat > "$fake_bin/curl" <<CURL_EOF
+  cat > "$fake_bin/git" <<GIT_EOF
 #!/usr/bin/env bash
-${marker:+echo "CURL FOI CHAMADO" >> "$marker"}
-mkdir -p "\$NVM_DIR"
-cp "$stub_path" "\$NVM_DIR/nvm.sh"
-echo "#!/bin/sh"
-CURL_EOF
-  chmod +x "$fake_bin/curl"
+${marker:+echo "GIT FOI CHAMADO" >> "$marker"}
+dir="\$2"; shift 2
+case "\$1" in
+  fetch) for a in "\$@"; do sha="\$a"; done; echo "\$sha" > "\$dir/sha" ;;
+  checkout) cp "$stub_path" "\$dir/nvm.sh" ;;
+  rev-parse) cat "\$dir/sha" ;;
+esac
+GIT_EOF
+  chmod +x "$fake_bin/git"
 }
 
-# Roda `installers/node.sh install` com um fake curl, deixando $nvm_dir num
+# Roda `installers/node.sh install` com um git falso, deixando $nvm_dir num
 # estado "instalado de verdade" (segundo o stub) para outros testes reaproveitarem.
 install_stub_node() {
   local home_dir="$1" nvm_dir="$2" stub_path="$3" fake_bin="$4"
   mkdir -p "$fake_bin"
-  write_fake_curl "$fake_bin" "$stub_path"
+  write_fake_git "$fake_bin" "$stub_path"
   HOME="$home_dir" \
     NVM_DIR="$nvm_dir" \
     SCRIPT_DIR="$REPO_DIR" \
@@ -130,7 +131,7 @@ test_node_clean_install_provides_node_and_npm() {
 
   local stub="$workdir/fake_nvm.sh"
   write_fake_nvm_stub "$stub"
-  write_fake_curl "$fake_bin" "$stub"
+  write_fake_git "$fake_bin" "$stub"
 
   local out exit_code
   out="$(
@@ -143,9 +144,9 @@ test_node_clean_install_provides_node_and_npm() {
   exit_code=$?
   assert_true "$exit_code" "node.sh install (nvm.sh stub) sai com status 0"
 
-  # check() num subprocesso NOVO, sem o fake curl no PATH — prova que o
+  # check() num subprocesso NOVO, sem o git falso no PATH — prova que o
   # estado instalado é detectável de forma durável, e que check() não precisa
-  # de curl para funcionar.
+  # de git para funcionar.
   local out2 exit_code2
   out2="$(
     HOME="$home_dir" \
@@ -195,12 +196,12 @@ test_node_second_run_does_not_reinstall() {
   write_fake_nvm_stub "$stub"
   install_stub_node "$home_dir" "$nvm_dir" "$stub" "$fake_bin"
 
-  # Novo fake_bin/curl que, se chamado, grava um marker — simula o que
+  # Novo fake_bin/git que, se chamado, grava um marker — simula o que
   # run_installer faz de verdade: só chama `install` se `check` falhar.
-  # Aqui chamamos só `check` de novo e provamos que ele nunca invoca curl.
-  local fake_bin2="$workdir/bin2" marker="$workdir/curl_called.marker"
+  # Aqui chamamos só `check` de novo e provamos que ele nunca invoca git.
+  local fake_bin2="$workdir/bin2" marker="$workdir/git_called.marker"
   mkdir -p "$fake_bin2"
-  write_fake_curl "$fake_bin2" "$stub" "$marker"
+  write_fake_git "$fake_bin2" "$stub" "$marker"
 
   local out exit_code
   out="$(
@@ -213,7 +214,7 @@ test_node_second_run_does_not_reinstall() {
   exit_code=$?
 
   assert_true "$exit_code" "node.sh check (segunda chamada) continua saindo com status 0"
-  assert_file_absent "$marker" "node.sh check não invoca curl (nada a reinstalar)"
+  assert_file_absent "$marker" "node.sh check não invoca git (nada a reinstalar)"
 }
 
 test_node_clean_install_provides_node_and_npm
@@ -228,38 +229,47 @@ test_claude_code_native_install() {
   workdir="$(mktemp -d)"
   trap 'rm -rf "$workdir"' RETURN
 
-  local home_dir="$workdir/home" fake_bin="$workdir/bin"
-  mkdir -p "$home_dir" "$fake_bin"
+  local home_dir="$workdir/home" fake_bin="$workdir/bin" repo="$workdir/repo"
+  mkdir -p "$home_dir" "$fake_bin" "$repo"
+  cp -R "$REPO_DIR/lib" "$REPO_DIR/installers" "$repo/"
 
-  # curl fake: devolve um "install.sh" que cria o binário em ~/.local/bin,
-  # como o instalador oficial faz, sem rede.
-  cat > "$fake_bin/curl" <<'EOF2'
-#!/usr/bin/env bash
-cat <<'SCRIPT'
+  # "Binário" falso do Claude: o `install` dele cria ~/.local/bin/claude, como o real.
+  cat > "$workdir/claude-fake" <<'BIN'
+#!/bin/sh
 mkdir -p "$HOME/.local/bin"
+echo "$2" > "$HOME/versao-pedida"
 printf '#!/bin/sh\necho claude-stub\n' > "$HOME/.local/bin/claude"
 chmod +x "$HOME/.local/bin/claude"
-SCRIPT
-EOF2
+BIN
+  printf '#!/bin/sh\ncp "%s" "$3"\n' "$workdir/claude-fake" > "$fake_bin/curl"
   chmod +x "$fake_bin/curl"
 
-  local exit_code
-  HOME="$home_dir" SCRIPT_DIR="$REPO_DIR" PATH="$fake_bin:/usr/bin:/bin" \
-    "$CLAUDE_CODE_SH" check >/dev/null 2>&1
-  exit_code=$?
-  assert_false "$exit_code" "claude_code.sh check retorna != 0 antes de instalar"
+  run_claude() {
+    HOME="$home_dir" SCRIPT_DIR="$repo" PATH="$fake_bin:/usr/bin:/bin" "$repo/installers/claude_code.sh" "$1" 2>&1
+  }
+
+  run_claude check >/dev/null
+  assert_false $? "claude_code.sh check retorna != 0 antes de instalar"
 
   local out
-  out="$(HOME="$home_dir" SCRIPT_DIR="$REPO_DIR" PATH="$fake_bin:/usr/bin:/bin" \
-    "$CLAUDE_CODE_SH" install 2>&1)"
-  exit_code=$?
-  assert_true "$exit_code" "claude_code.sh install sai com status 0 sem precisar de Node"
-  assert_contains "$out" "claude.ai/install.sh" "claude_code.sh install avisa a origem do instalador"
+  out="$(run_claude install)"
+  assert_false $? "claude_code.sh install recusa binário com checksum diferente"
+  assert_file_absent "$home_dir/.local/bin/claude" "nada é instalado quando o checksum não confere"
 
-  HOME="$home_dir" SCRIPT_DIR="$REPO_DIR" PATH="$fake_bin:/usr/bin:/bin" \
-    "$CLAUDE_CODE_SH" check >/dev/null 2>&1
-  exit_code=$?
-  assert_true "$exit_code" "claude_code.sh check retorna 0 depois do install (~/.local/bin/claude)"
+  # Na cópia do repo, fixa o checksum do binário falso.
+  local sha
+  sha="$(shasum -a 256 "$workdir/claude-fake" | cut -d' ' -f1)"
+  sed -i.bak -E "s/^(CLAUDE_CODE_SHA256_[A-Z0-9]+)=.*/\1=\"$sha\"/" "$repo/lib/versions.sh"
+
+  out="$(run_claude install)"
+  assert_true $? "claude_code.sh install sai com status 0 sem precisar de Node"
+  assert_contains "$out" "Claude Code: versão " "claude_code.sh install mostra a versão instalada"
+  local versao
+  versao="$(source "$repo/lib/versions.sh"; echo "$CLAUDE_CODE_VERSION")"
+  assert_eq "$versao" "$(cat "$home_dir/versao-pedida")" "pede a versão fixada ao claude install"
+
+  run_claude check >/dev/null
+  assert_true $? "claude_code.sh check retorna 0 depois do install (~/.local/bin/claude)"
 }
 
 echo
