@@ -10,6 +10,7 @@ source "$TESTS_DIR/test_helpers.sh"
 w="$(mktemp -d)"
 mkdir -p "$w/home/.local/bin" "$w/home/Library/pnpm/bin" "$w/brewroot/bin"
 printf '#!/bin/sh\necho "export PATH=\\"%s/brewroot/bin:\\$PATH\\""\n' "$w" > "$w/brewroot/bin/brew"; chmod +x "$w/brewroot/bin/brew"
+unset PNPM_HOME
 out="$(HOME="$w/home" PATH="/usr/bin:/bin" bash -c '
   source "'"$REPO_DIR"'/lib/detect_os.sh"
   brew_prefix() { echo "'"$w"'/brewroot"; }

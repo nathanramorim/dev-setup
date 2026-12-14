@@ -84,7 +84,7 @@ apply_dotfiles() {
 # Perfil do iTerm2 com a fonte Nerd Font, definido como padrão (idempotente).
 # Usa Dynamic Profiles: não mexe no plist de preferências do usuário.
 configure_iterm() {
-  [[ -d "/Applications/iTerm.app" ]] || return 0
+  [[ -d "${ITERM_APP:-/Applications/iTerm.app}" ]] || return 0
   local dir="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
   local file="$dir/dev-setup.json"
   local guid="dev-setup-0001"

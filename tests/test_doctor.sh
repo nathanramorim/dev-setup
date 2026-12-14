@@ -5,6 +5,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$TESTS_DIR/.." && pwd)"
 # shellcheck source=tests/test_helpers.sh
 source "$TESTS_DIR/test_helpers.sh"
+export ITERM_APP=/nao/existe  # não depende do que há na máquina
 
 run_doctor_in() { # $1 = HOME, $2 = PATH
   HOME="$1" PATH="$2" SCRIPT_DIR="$REPO_DIR" bash -c '

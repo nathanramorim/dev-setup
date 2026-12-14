@@ -70,6 +70,33 @@ scan-vulns      # osv-scanner: procura dependência com vulnerabilidade conhecid
 
 Itens sem instalação automática ou de uso privado: `chatin-cli` (repo privado), `rea-agents`, `javascript-obfuscator`, Harness Studio, Orca e o Lacuna Web PKI (certificado digital).
 
+## Versões fixadas e verificação
+
+Nada do que o setup baixa fora do Homebrew é executado direto da internet (`curl | sh`). A versão e o checksum (ou o commit) de cada item estão em [`lib/versions.sh`](lib/versions.sh), e a versão aparece na tela durante a instalação. Se o download falhar ou o conteúdo não bater, a instalação para sem executar nada.
+
+| Item | Como é conferido |
+|---|---|
+| Homebrew (instalador) | commit + SHA-256 do `install.sh` |
+| oh-my-zsh, nvm | commit do git |
+| pnpm, uv (sem Homebrew), Claude Code | versão + SHA-256 |
+| Antigravity | versão + SHA-512 |
+| Spec Kit | commit do git |
+| Forge SDD, Codex, Gemini CLI, OpenClaw, Vercel, SWA | versão do pacote npm |
+
+### Exceções
+
+- **Fórmulas e casks do Homebrew** (inclusive o tap `azure/functions`): o Homebrew escolhe a versão e confere o que baixa. O instalador do Homebrew, mesmo fixado, clona o Homebrew atual.
+- **Dependências transitivas** de pacotes npm e Python: a versão principal é fixa, as dependências dela não.
+- **Node.js:** `nvm install --lts` instala a LTS vigente; o nvm confere o checksum do Node.
+- **Atualização automática:** Claude Code, Antigravity, pnpm e oh-my-zsh podem se atualizar depois de instalados. A versão fixada vale para a instalação.
+- **Confiança no primeiro registro:** os checksums foram calculados ou copiados das publicações oficiais (GitHub Releases, manifestos do Claude Code e do Antigravity) quando a versão foi fixada. Não há conferência de assinatura.
+
+### Como atualizar uma versão
+
+1. Pegue a versão nova na página oficial do projeto.
+2. Pegue o checksum publicado (`digest` na release do GitHub, `manifest.json` do Claude Code, manifesto do Antigravity) ou baixe o arquivo e rode `shasum -a 256 arquivo`. Para itens por commit, use `git ls-remote https://github.com/<repo> <tag ou HEAD>`.
+3. Leia as mudanças, atualize `lib/versions.sh` e rode os testes em `tests/`.
+
 ## Estrutura
 
 ```
