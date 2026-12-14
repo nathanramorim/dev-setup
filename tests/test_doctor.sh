@@ -5,6 +5,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$TESTS_DIR/.." && pwd)"
 # shellcheck source=tests/test_helpers.sh
 source "$TESTS_DIR/test_helpers.sh"
+export ITERM_APP=/nao/existe  # não depende do que há na máquina
 
 run_doctor_in() { # $1 = HOME, $2 = PATH
   HOME="$1" PATH="$2" SCRIPT_DIR="$REPO_DIR" bash -c '
@@ -23,7 +24,7 @@ echo "== doctor: dotfiles linkados, tap indesejado =="
 mkdir -p "$h/bin"
 printf '#!/bin/sh\ncase "$1" in tap) echo romkatv/powerlevel10k;; list) exit 0;; esac\n' > "$h/bin/brew"; chmod +x "$h/bin/brew"
 mkdir -p "$h/.dev-setup"; cp -R "$REPO_DIR/dotfiles" "$h/.dev-setup/dotfiles"
-for pair in zshrc:.zshrc p10k.zsh:.p10k.zsh aliases.zsh:.aliases.zsh gitconfig:.gitconfig; do
+for pair in zshrc:.zshrc p10k.zsh:.p10k.zsh aliases.zsh:.aliases.zsh gitconfig:.gitconfig tmux.conf:.tmux.conf; do
   ln -s "$h/.dev-setup/dotfiles/${pair%%:*}" "$h/${pair##*:}"
 done
 out="$(run_doctor_in "$h" "$h/bin:/usr/bin:/bin")"

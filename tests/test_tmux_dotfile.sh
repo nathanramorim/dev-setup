@@ -5,6 +5,7 @@ TESTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$TESTS_DIR/.." && pwd)"
 # shellcheck source=tests/test_helpers.sh
 source "$TESTS_DIR/test_helpers.sh"
+export ITERM_APP=/nao/existe  # não mexe no iTerm de quem roda o teste
 
 w="$(mktemp -d)"; mkdir -p "$w/home"
 HOME="$w/home" SCRIPT_DIR="$REPO_DIR" PATH="/usr/bin:/bin" bash -c '
@@ -13,6 +14,8 @@ assert_eq "$w/home/.dev-setup/dotfiles/tmux.conf" "$(readlink "$w/home/.tmux.con
 
 if command -v tmux >/dev/null 2>&1; then
   sock="dev-setup-test-$$"
+  # HOME temporário: o teste não carrega os plugins nem restaura sessões de quem roda.
+  export HOME="$w/home" TMUX_TMPDIR="$w"; unset TMUX
   tmux -L "$sock" -f "$REPO_DIR/dotfiles/tmux.conf" new-session -d -s t >/dev/null 2>&1 && r=ok || r=erro
   assert_eq ok "$r" "tmux.conf carrega sem erro"
   assert_eq "escape-time 0" "$(tmux -L "$sock" show -sg escape-time 2>/dev/null)" "Esc sem atraso"

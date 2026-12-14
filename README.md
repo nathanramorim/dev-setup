@@ -68,7 +68,7 @@ scan-vulns      # osv-scanner: procura dependência com vulnerabilidade conhecid
 
 ### tmux para o Claude Code
 
-O instalador `tmux` instala também o TPM (gerenciador de plugins). O `./setup.sh --dotfiles` liga o `~/.tmux.conf` ao `dotfiles/tmux.conf` e instala os plugins.
+O instalador `tmux` instala também o TPM (gerenciador de plugins) e os plugins, cada um num commit fixo (`lib/tmux_plugins.sh`). O `./setup.sh --dotfiles` liga o `~/.tmux.conf` ao `dotfiles/tmux.conf`, com backup do que já existir.
 
 A configuração foi pensada para usar o Claude Code dentro do tmux:
 
@@ -77,9 +77,13 @@ A configuração foi pensada para usar o Claude Code dentro do tmux:
 - **Rolagem e cópia:** 100 mil linhas de histórico, mouse ligado e cópia para o clipboard do macOS.
 - **Aviso no fim da tarefa:** o tmux marca a janela quando o Claude toca o sino. Para isso, escolha "terminal bell" em `/config` no Claude Code.
 
-Plugins: `tmux-sensible`, `tmux-resurrect` e `tmux-continuum` (salvam e restauram as sessões, com o `claude` junto), `tmux-yank`, `vim-tmux-navigator` (Ctrl+h/j/k/l entre painéis) e o tema `catppuccin`.
+Plugins: `tmux-sensible`, `tmux-resurrect` e `tmux-continuum` (salvam e restauram as sessões e reabrem o `claude`; para voltar à conversa, use `claude --resume`), `tmux-yank`, `vim-tmux-navigator` (Ctrl+h/j/k/l entre painéis) e o tema `catppuccin`.
 
-Atalhos (o prefixo é `Ctrl+b`): `prefix |` e `prefix -` dividem o painel na mesma pasta, `prefix r` recarrega a configuração, `prefix I` instala plugins e `prefix U` atualiza.
+Atalhos (o prefixo é `Ctrl+b`): `prefix |` e `prefix -` dividem o painel na mesma pasta, `prefix r` recarrega a configuração.
+
+Como o `vim-tmux-navigator` usa Ctrl+h/j/k/l, o tmux captura essas teclas fora do Vim. No Claude Code, quebre a linha com Shift+Enter (e não com Ctrl+j).
+
+Para atualizar um plugin, troque o commit em `lib/tmux_plugins.sh`, apague a pasta dele em `~/.tmux/plugins` e rode `./setup.sh --only tmux`. Não use `prefix U`: os plugins ficam parados no commit fixado.
 
 ### Fica de fora (instale na mão)
 

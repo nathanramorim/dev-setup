@@ -31,6 +31,7 @@ run_doctor() {
   _doc_linked ".p10k.zsh" ".p10k.zsh" "p10k.zsh"
   _doc_linked ".aliases.zsh" ".aliases.zsh" "aliases.zsh"
   _doc_linked ".gitconfig" ".gitconfig" "gitconfig"
+  _doc_linked ".tmux.conf" ".tmux.conf" "tmux.conf"
 
   echo
   echo "Terminal"
@@ -39,7 +40,7 @@ run_doctor() {
   else
     _doc_pend "fonte MesloLGS Nerd Font ausente (prompt do Powerlevel10k quebra)" "./setup.sh --only oh_my_zsh"
   fi
-  if [[ -d "/Applications/iTerm.app" ]]; then
+  if [[ -d "${ITERM_APP:-/Applications/iTerm.app}" ]]; then
     if [[ -f "$HOME/Library/Application Support/iTerm2/DynamicProfiles/dev-setup.json" ]]; then
       _doc_ok "perfil do iTerm2 dev-setup criado (use-o em Perfis > dev-setup se os ícones não aparecerem)"
     else
