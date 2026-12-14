@@ -31,6 +31,7 @@ run_doctor() {
   _doc_linked ".p10k.zsh" ".p10k.zsh" "p10k.zsh"
   _doc_linked ".aliases.zsh" ".aliases.zsh" "aliases.zsh"
   _doc_linked ".gitconfig" ".gitconfig" "gitconfig"
+  _doc_linked ".tmux.conf" ".tmux.conf" "tmux.conf"
 
   echo
   echo "Terminal"

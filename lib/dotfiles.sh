@@ -77,6 +77,7 @@ apply_dotfiles() {
   _dotfiles_backup_and_link "$repo_dotfiles/zshrc" "$HOME/.zshrc"
   _dotfiles_backup_and_link "$repo_dotfiles/p10k.zsh" "$HOME/.p10k.zsh"
   _dotfiles_backup_and_link "$repo_dotfiles/aliases.zsh" "$HOME/.aliases.zsh"
+  _dotfiles_backup_and_link "$repo_dotfiles/tmux.conf" "$HOME/.tmux.conf"
 
   configure_iterm
 }

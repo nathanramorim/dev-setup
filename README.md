@@ -66,6 +66,23 @@ scan-vulns      # osv-scanner: procura dependência com vulnerabilidade conhecid
 
 `./setup.sh --dotfiles` também liga o `~/.gitconfig` ao `dotfiles/gitconfig`. O seu e-mail fica em `~/.gitconfig.local`, fora deste repo público. Se já existir um `~/.gitconfig` com e-mail, ele é copiado para lá sozinho.
 
+### tmux para o Claude Code
+
+O instalador `tmux` instala também o TPM (gerenciador de plugins) e os plugins, cada um num commit fixo (`lib/tmux_plugins.sh`). O `./setup.sh --dotfiles` liga o `~/.tmux.conf` ao `dotfiles/tmux.conf`, com backup do que já existir.
+
+A configuração foi pensada para usar o Claude Code dentro do tmux:
+
+- **Shift+Enter quebra a linha:** `extended-keys` em `csi-u`.
+- **Esc sem atraso:** `escape-time 0`, para interromper o Claude na hora.
+- **Rolagem e cópia:** 100 mil linhas de histórico, mouse ligado e cópia para o clipboard do macOS.
+- **Aviso no fim da tarefa:** o tmux marca a janela quando o Claude toca o sino. Para isso, escolha "terminal bell" em `/config` no Claude Code.
+
+Plugins: `tmux-sensible`, `tmux-resurrect` e `tmux-continuum` (salvam e restauram as sessões e reabrem o `claude`; para voltar à conversa, use `claude --resume`), `tmux-yank` e o tema `catppuccin`.
+
+Atalhos (o prefixo é `Ctrl+b`): `prefix |` e `prefix -` dividem o painel na mesma pasta, `prefix r` recarrega a configuração.
+
+Para atualizar um plugin, troque o commit em `lib/tmux_plugins.sh`, apague a pasta dele em `~/.tmux/plugins` e rode `./setup.sh --only tmux`. Não use `prefix U`: os plugins ficam parados no commit fixado.
+
 ### Fica de fora (instale na mão)
 
 Itens sem instalação automática ou de uso privado: `chatin-cli` (repo privado), `rea-agents`, `javascript-obfuscator`, Harness Studio, Orca e o Lacuna Web PKI (certificado digital).
